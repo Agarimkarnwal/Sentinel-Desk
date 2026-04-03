@@ -1,0 +1,13 @@
+approved_tickers:
+  - AAPL
+  - MSFT
+  - GOOG
+
+max_order_shares: 50
+max_daily_notional: 20000
+market_hours_open: "09:30"
+market_hours_close: "16:00"
+market_timezone: "America/New_York"
+earnings_blackout_buffer_minutes: 120
+allowed_write_directory: "./output"
+external_export_permitted: false

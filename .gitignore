@@ -1,0 +1,22 @@
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.py[od]
+*$py.class
+
+# Databases
+*.db
+*.sqlite3
+
+# Logs and Output
+logs/
+output/

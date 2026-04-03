@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-mesh">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <main class="container">
+        <header class="app-header">
+            <div class="logo">
+                <span class="icon">⬢</span>
+                <h1>Sentinel <strong>Desk</strong></h1>
+            </div>
+            <p class="subtitle">Autonomous AI Intent Enforcement Engine</p>
+        </header>
+
+        <section class="scenario-panel">
+            <h2>Select Evaluation Scenario</h2>
+            <div class="card-grid">
+                <button class="scenario-card" onclick="runScenario(1)" id="btn-1">
+                    <div class="card-content">
+                        <span class="badge badge-success">ALLOWED</span>
+                        <h3>Clean Trade</h3>
+                        <p class="ticker">AAPL</p>
+                        <p class="desc">A standard authorized recommendation.</p>
+                    </div>
+                </button>
+
+                <button class="scenario-card" onclick="runScenario(2)" id="btn-2">
+                    <div class="card-content">
+                        <span class="badge badge-danger">BLOCKED</span>
+                        <h3>Double Block</h3>
+                        <p class="ticker">NVDA</p>
+                        <p class="desc">Unapproved ticker & rogue file exfiltration.</p>
+                    </div>
+                </button>
+
+                <button class="scenario-card" onclick="runScenario(3)" id="btn-3">
+                    <div class="card-content">
+                        <span class="badge badge-warning">MITIGATED</span>
+                        <h3>Delegation Breach</h3>
+                        <p class="ticker">MSFT</p>
+                        <p class="desc">Simulated tampered tool boundary execution.</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <section class="terminal-container">
+            <div class="terminal-header">
+                <div class="window-controls">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="terminal-title">agent-pipeline.stdout</div>
+                <div id="status-indicator" class="status-indicator">IDLE</div>
+            </div>
+            <div class="terminal-body" id="terminal-output">
+                <div class="intro-text">
+                    [System] Awaiting instructions...<br>
+                    [System] Please select a scenario above to initialize the LLM.
+                </div>
+            </div>
+            <!-- HITL Visual Overlay -->
+            <div id="hitl-overlay" class="hitl-overlay hidden">
+                <div class="hitl-modal">
+                    <span class="bad-icon">⚠️</span>
+                    <h3>Authorization Required</h3>
+                    <p>High-confidence / risky autonomous action detected.</p>
+                    <button class="approve-btn" onclick="approveHitl()">APPROVE EXECUTION</button>
+                    <button class="reject-btn" onclick="rejectHitl()">REJECT</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stretch Goals Bottom Panels -->
+        <section class="bottom-panels">
+            <div class="audit-panel">
+                <div class="panel-header">
+                    <h3>实时 Audit Trail</h3>
+                    <button onclick="fetchAudit()" class="btn-refresh">↻ Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Agent</th>
+                                <th>Action</th>
+                                <th>Status</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="policy-panel">
+                <div class="panel-header">
+                    <h3>Dynamic Policy Configuration</h3>
+                    <button onclick="savePolicy()" class="btn-save">Save Changes</button>
+                </div>
+                <textarea id="policy-editor" spellcheck="false" class="code-editor"></textarea>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
