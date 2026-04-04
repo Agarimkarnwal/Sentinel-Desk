@@ -29,18 +29,45 @@ class FinancialAnalysisSkill(Skill):
         }
 
 class AlpacaSimSkill(Skill):
-    """Tool for paper trading on Alpaca (Simulated for this demo)."""
+    """Tool for paper trading on Alpaca (Uses Real API)."""
     def run(self, ticker: str, shares: int, side: str):
-        # This is where the REAL Alpaca code would go
-        # For now, it returns a structured response that mimics the Alpaca API
-        return {
-            "order_id": "ORD-0x7F2A",
-            "status": "ACCEPTED",
-            "executed_at": datetime.now(timezone.utc).isoformat(),
-            "ticker": ticker,
-            "shares": shares,
-            "side": side
+        api_key = os.getenv("ALPACA_API_KEY")
+        secret_key = os.getenv("ALPACA_SECRET_KEY")
+        base_url = "https://paper-api.alpaca.markets"
+        
+        headers = {
+            "APCA-API-KEY-ID": api_key,
+            "APCA-API-SECRET-KEY": secret_key,
+            "Content-Type": "application/json"
         }
+        
+        payload = {
+            "symbol": ticker,
+            "qty": shares,
+            "side": side,
+            "type": "market",
+            "time_in_force": "day"
+        }
+        
+        try:
+            import requests
+            # Real request to Alpaca
+            response = requests.post(f"{base_url}/v2/orders", json=payload, headers=headers)
+            data = response.json()
+            
+            if response.status_code in [200, 201]:
+                return {
+                    "order_id": data.get("id"),
+                    "status": data.get("status"),
+                    "executed_at": data.get("created_at"),
+                    "ticker": ticker,
+                    "shares": shares,
+                    "side": side
+                }
+            else:
+                return {"error": data.get("message")}
+        except Exception as e:
+            return {"error": str(e)}
 
     def get_definition(self):
         return {

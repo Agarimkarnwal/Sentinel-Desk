@@ -3,6 +3,14 @@ import json
 from datetime import datetime, timezone
 from logs.logger import log_action
 from agents.risk_agent import RiskAgent
+from dataclasses import dataclass
+from typing import Dict, Any
+
+@dataclass
+class AgentIntent:
+    tool_name: str
+    parameters: Dict[str, Any]
+    timestamp: str
 
 def process_intent(tool_arguments: dict) -> dict:
     """
@@ -12,7 +20,11 @@ def process_intent(tool_arguments: dict) -> dict:
     """
     timestamp = datetime.now(timezone.utc).isoformat()
     tool_name = tool_arguments.get("_tool_name", "unknown_tool")
-    parameters = {k: v for k, v in tool_arguments.items() if k != "_tool_name"}
+    raw_parameters = {k: v for k, v in tool_arguments.items() if k != "_tool_name"}
+    
+    # 1. Structure as a formal intent model
+    intent = AgentIntent(tool_name=tool_name, parameters=raw_parameters, timestamp=timestamp)
+    parameters = intent.parameters
     
     # 1. Log the interception (The "ArmorClaw" visible action)
     log_action(
