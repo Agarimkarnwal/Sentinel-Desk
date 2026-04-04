@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Sentinel Desk | Execution Token Vault</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=Space_Grotesk:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#aeb3bc",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed": "#dde3ec",
+                        "primary-fixed-dim": "#e9c349",
+                        "error-container": "#93000a",
+                        "surface-tint": "#e9c349",
+                        "tertiary-fixed": "#dee2ec",
+                        "on-secondary": "#2b3138",
+                        "surface-container-low": "#181c22",
+                        "on-secondary-container": "#b0b5be",
+                        "primary-fixed": "#ffe088",
+                        "secondary-fixed-dim": "#c1c7d0",
+                        "on-tertiary-fixed-variant": "#42474f",
+                        "on-primary-fixed": "#241a00",
+                        "on-tertiary-container": "#40454d",
+                        "surface-container-lowest": "#0a0e14",
+                        "surface-variant": "#31353c",
+                        "on-surface": "#dfe2eb",
+                        "secondary-container": "#41474f",
+                        "on-secondary-fixed": "#161c23",
+                        "on-primary-fixed-variant": "#574500",
+                        "outline": "#99907c",
+                        "inverse-on-surface": "#2d3137",
+                        "surface-container-high": "#262a31",
+                        "primary": "#f2ca50",
+                        "tertiary": "#caced8",
+                        "tertiary-fixed-dim": "#c2c7d0",
+                        "primary-container": "#d4af37",
+                        "on-surface-variant": "#d0c5af",
+                        "on-error": "#690005",
+                        "secondary": "#c1c7d0",
+                        "outline-variant": "#4d4635",
+                        "surface-bright": "#353940",
+                        "on-primary-container": "#554300",
+                        "on-secondary-fixed-variant": "#41474f",
+                        "surface-dim": "#10141a",
+                        "surface-container": "#1c2026",
+                        "on-tertiary": "#2c3138",
+                        "on-tertiary-fixed": "#171c23",
+                        "inverse-surface": "#dfe2eb",
+                        "surface": "#10141a",
+                        "surface-container-highest": "#31353c",
+                        "on-primary": "#3c2f00",
+                        "error": "#ffb4ab",
+                        "background": "#10141a",
+                        "inverse-primary": "#735c00",
+                        "on-background": "#dfe2eb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Space_Grotesk"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .token-glow {
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.15);
+        }
+
+        .grain-texture {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+        }
+    </style>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary/30 min-h-screen">
+    <!-- TopAppBar -->
+    <header
+        class="bg-[#10141a] shadow-[0_0_20px_rgba(212,175,55,0.05)] fixed top-0 w-full z-50 flex justify-between items-center px-6 py-4">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[#f2ca50]" data-icon="security">security</span>
+            <h1 class="text-xl font-bold tracking-tighter text-[#f2ca50] uppercase">Sentinel Desk</h1>
+        </div>
+        <div class="hidden md:flex gap-8 items-center">
+            <nav class="flex gap-6 text-[#dfe2eb]/60 font-headline font-bold tracking-tight">
+                <a class="hover:bg-[#31353c] transition-colors duration-200 px-3 py-1 rounded-sm" href="#">Dashboard</a>
+                <a class="hover:bg-[#31353c] transition-colors duration-200 px-3 py-1 rounded-sm" href="#">Policies</a>
+                <a class="hover:bg-[#31353c] transition-colors duration-200 px-3 py-1 rounded-sm" href="#">Pipeline</a>
+                <a class="text-[#f2ca50] px-3 py-1 rounded-sm" href="#">Vault</a>
+                <a class="hover:bg-[#31353c] transition-colors duration-200 px-3 py-1 rounded-sm" href="#">Logs</a>
+            </nav>
+            <div class="bg-[#181c22] px-4 py-1.5 rounded-sm flex items-center gap-2 border border-outline-variant/20">
+                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                <span class="font-label text-[11px] uppercase tracking-[0.15em] text-primary">ArmorIQ: Protected</span>
+            </div>
+        </div>
+    </header>
+    <main class="pt-24 pb-28 px-4 md:px-8 max-w-6xl mx-auto">
+        <!-- Dashboard Header Context -->
+        <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <span class="font-label text-primary text-xs tracking-widest uppercase mb-2 block">Secure Asset
+                    Authorization</span>
+                <h2 class="text-4xl md:text-5xl font-headline font-extrabold tracking-tighter uppercase leading-none">
+                    Execution Token Vault</h2>
+            </div>
+            <div class="bg-surface-container p-4 rounded-sm border-l-2 border-primary">
+                <p class="font-label text-[10px] uppercase text-on-surface-variant tracking-wider">Status: Secure Layer
+                    7</p>
+                <p class="font-headline font-bold text-lg">ENCLAVE ACTIVE</p>
+            </div>
+        </div>
+        <!-- Asymmetric Layout Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Side: Technical Metadata (The Texture) -->
+            <div class="lg:col-span-3 space-y-6 order-2 lg:order-1">
+                <div class="bg-surface-container-low p-5 rounded-sm border-t border-outline-variant/10">
+                    <h3 class="font-label text-[10px] text-primary uppercase tracking-[0.2em] mb-4">Security Environment
+                    </h3>
+                    <ul class="space-y-4 font-label text-xs uppercase tracking-wider text-on-surface-variant">
+                        <li class="flex justify-between items-center">
+                            <span>Encryption</span>
+                            <span class="text-on-surface">AES-GCM-256</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span>Source</span>
+                            <span class="text-on-surface">HSM-NORTH-01</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span>Protocol</span>
+                            <span class="text-on-surface">SENTINEL-X</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-surface-container-low p-5 rounded-sm border-t border-outline-variant/10">
+                    <h3 class="font-label text-[10px] text-primary uppercase tracking-[0.2em] mb-4">Network Logs</h3>
+                    <div class="space-y-3">
+                        <div class="flex gap-3 items-start">
+                            <span class="w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0"></span>
+                            <p class="font-label text-[9px] text-on-surface-variant/80 leading-relaxed uppercase">
+                                14:02:11:09 REQUEST_TOKEN_SIG: OK</p>
+                        </div>
+                        <div class="flex gap-3 items-start">
+                            <span class="w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0"></span>
+                            <p class="font-label text-[9px] text-on-surface-variant/80 leading-relaxed uppercase">
+                                14:02:11:15 HSM_ENTROPY_POOL: LOCKED</p>
+                        </div>
+                        <div class="flex gap-3 items-start">
+                            <span class="w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0"></span>
+                            <p class="font-label text-[9px] text-on-surface-variant/80 leading-relaxed uppercase">
+                                14:02:11:22 GEN_PASSPHRASE_V3: SUCCESS</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Center: The Execution Token (The Hero) -->
+            <div class="lg:col-span-6 order-1 lg:order-2">
+                <div class="relative group">
+                    <!-- Decorative Elements -->
+                    <div
+                        class="absolute -inset-1 bg-gradient-to-tr from-primary/20 via-transparent to-primary/10 rounded-lg blur-lg opacity-30 group-hover:opacity-50 transition duration-500">
+                    </div>
+                    <div
+                        class="relative bg-surface-container p-1 rounded-sm border border-outline-variant/30 token-glow overflow-hidden">
+                        <!-- Grain/Texture Overlay -->
+                        <div class="absolute inset-0 grain-texture pointer-events-none"></div>
+                        <!-- Main Certificate Container -->
+                        <div
+                            class="bg-surface-container-lowest border border-primary/20 p-8 flex flex-col items-center text-center">
+                            <!-- Pass Header -->
+                            <div class="w-full flex justify-between items-start mb-12">
+                                <span
+                                    class="font-label text-[9px] text-on-surface-variant tracking-[0.3em] uppercase">Auth
+                                    Ref: SNTL-V</span>
+                                <div class="flex gap-1">
+                                    <div class="w-1 h-4 bg-primary/40"></div>
+                                    <div class="w-1 h-4 bg-primary"></div>
+                                    <div class="w-1 h-4 bg-primary/40"></div>
+                                </div>
+                            </div>
+                            <!-- Certificate Graphic -->
+                            <div class="relative w-48 h-64 mb-8">
+                                <!-- Background Image for the Pass/Certificate -->
+                                <div
+                                    class="absolute inset-0 bg-surface-container-high rounded-sm flex items-center justify-center border border-outline-variant/20 overflow-hidden">
+                                    <img class="absolute inset-0 object-cover opacity-40 mix-blend-overlay"
+                                        data-alt="Abstract holographic network architecture with geometric lines and nodes on a dark deep blue and black background"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDI9wSCue7-Pbs6QruarPB3-b3o8B-adfBJV3jJ8OUXHKeDKy9kfLs391tc3HeZ4HRhQOsN7Glk-YyumyCRg-xiZoJsDAYiGAsTIam7sjwqvR-VNXc4cFyYVCHZdYdm3WCA9tsGlQJ9eOtkJDXh30xsIjUa0Fg2zFq7u-CQEknq_3WT5H7tzaMTC9rQBWN2tzB_ayZUL__Eq79EpAYUUCvPazXadYCpu6lKrqbE_nw6bTd54uk77LTY-yq-eR6PgoG2Sm0qzXi1KCtY" />
+                                    <div class="relative z-10 flex flex-col items-center">
+                                        <span class="material-symbols-outlined text-primary text-6xl" data-icon="token"
+                                            style="font-variation-settings: 'FILL' 1;">token</span>
+                                        <div class="mt-4 bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+                                            <span
+                                                class="font-label text-[10px] text-primary tracking-widest uppercase">Verified
+                                                Pass</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Corner Brackets -->
+                                <div class="absolute -top-2 -left-2 w-6 h-6 border-t-2 border-l-2 border-primary"></div>
+                                <div class="absolute -top-2 -right-2 w-6 h-6 border-t-2 border-r-2 border-primary">
+                                </div>
+                                <div class="absolute -bottom-2 -left-2 w-6 h-6 border-b-2 border-l-2 border-primary">
+                                </div>
+                                <div class="absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-primary">
+                                </div>
+                            </div>
+                            <h3
+                                class="font-headline font-extrabold text-2xl md:text-3xl tracking-tight text-on-surface uppercase mb-2">
+                                SECURE EXECUTION TOKEN GENERATED</h3>
+                            <p class="font-label text-xs text-primary tracking-[0.2em] mb-8">AUTHENTICATION LEVEL 04</p>
+                            <!-- Data Grid -->
+                            <div
+                                class="w-full grid grid-cols-2 gap-4 mb-10 text-left border-y border-outline-variant/10 py-6">
+                                <div class="space-y-1">
+                                    <p class="font-label text-[9px] text-on-surface-variant uppercase tracking-widest">
+                                        Token ID</p>
+                                    <p class="font-label font-bold text-sm text-on-surface tracking-tighter">
+                                        AX-7702-SENTINEL</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <p class="font-label text-[9px] text-on-surface-variant uppercase tracking-widest">
+                                        TTL (Time to Live)</p>
+                                    <p class="font-label font-bold text-sm text-primary tracking-widest">04:59S</p>
+                                </div>
+                                <div class="col-span-2 space-y-2 mt-2">
+                                    <p class="font-label text-[9px] text-on-surface-variant uppercase tracking-widest">
+                                        Permissions Grid</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span
+                                            class="bg-surface-container-high px-2 py-1 font-label text-[10px] text-on-surface rounded-sm border border-outline-variant/20">[BUY
+                                            ONLY]</span>
+                                        <span
+                                            class="bg-surface-container-high px-2 py-1 font-label text-[10px] text-on-surface rounded-sm border border-outline-variant/20">[RELIANCE]</span>
+                                        <span
+                                            class="bg-primary/10 px-2 py-1 font-label text-[10px] text-primary rounded-sm border border-primary/30">[MAX
+                                            ₹45K]</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                class="w-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-bold uppercase tracking-widest py-4 rounded-sm flex items-center justify-center gap-3 active:scale-95 transition-transform duration-150 group/btn shadow-[0_4px_20px_rgba(212,175,55,0.2)]">
+                                <span class="material-symbols-outlined text-lg" data-icon="outbox">outbox</span>
+                                Push to Trader Agent
+                                <span
+                                    class="material-symbols-outlined text-lg opacity-50 group-hover/btn:translate-x-1 transition-transform"
+                                    data-icon="chevron_right">chevron_right</span>
+                            </button>
+                            <p class="mt-6 font-body text-xs text-on-surface-variant/70 italic leading-relaxed">
+                                "This token ensures the Agent cannot deviate from approved parameters."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right Side: Analytics & Constraints -->
+            <div class="lg:col-span-3 space-y-6 order-3">
+                <div class="bg-surface-container-high p-5 rounded-sm">
+                    <h3 class="font-label text-[10px] text-primary uppercase tracking-[0.2em] mb-4">Risk Threshold</h3>
+                    <div class="h-2 w-full bg-surface-container-lowest rounded-full overflow-hidden mb-3">
+                        <div class="h-full bg-primary w-[35%]"></div>
+                    </div>
+                    <p class="font-label text-[10px] text-on-surface-variant uppercase">35% Authorized Limit Utilized
+                    </p>
+                </div>
+                <div class="bg-surface-container p-5 rounded-sm border-l-2 border-outline-variant">
+                    <h3 class="font-label text-[10px] text-on-surface-variant uppercase tracking-[0.2em] mb-4">Target
+                        Node</h3>
+                    <div class="flex items-center gap-4 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-sm bg-surface-container-lowest flex items-center justify-center border border-outline-variant/20">
+                            <span class="material-symbols-outlined text-primary" data-icon="smart_toy">smart_toy</span>
+                        </div>
+                        <div>
+                            <p class="font-headline font-bold text-sm">AGENT_V3_RELIANCE</p>
+                            <p class="font-label text-[9px] text-primary/60 uppercase">Instance: ASIA-SOUTH-1</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-surface-container-lowest rounded-sm border border-outline-variant/10">
+                        <p class="font-label text-[9px] text-on-surface-variant/80 uppercase leading-relaxed">
+                            Awaiting handshake... Vault signature injected into memory space 0x889FA2.
+                        </p>
+                    </div>
+                </div>
+                <div class="relative group cursor-help">
+                    <div class="p-4 bg-error-container/10 border border-error/20 rounded-sm">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="material-symbols-outlined text-error text-sm"
+                                data-icon="warning">warning</span>
+                            <span class="font-label text-[9px] text-error uppercase font-bold tracking-widest">Kill
+                                Switch Active</span>
+                        </div>
+                        <p class="font-body text-[10px] text-on-surface-variant leading-tight">Emergency revocation of
+                            AX-7702 is available for 300s post-push.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- BottomNavBar (Mobile Only) -->
+    <nav
+        class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-[#10141a] shadow-[0_-4px_24px_rgba(0,0,0,0.4)] flex justify-around items-center h-20 pb-safe px-4 border-t border-[#31353c]/15">
+        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all"
+            href="#">
+            <span class="material-symbols-outlined text-2xl" data-icon="dashboard">dashboard</span>
+            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Dashboard</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all"
+            href="#">
+            <span class="material-symbols-outlined text-2xl"
+                data-icon="security_update_good">security_update_good</span>
+            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Policies</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all"
+            href="#">
+            <span class="material-symbols-outlined text-2xl" data-icon="analytics">analytics</span>
+            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Pipeline</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-[#f2ca50] bg-[#1c2026] rounded-sm py-2 px-4" href="#">
+            <span class="material-symbols-outlined text-2xl" data-icon="enhanced_encryption">enhanced_encryption</span>
+            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Vault</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all"
+            href="#">
+            <span class="material-symbols-outlined text-2xl" data-icon="receipt_long">receipt_long</span>
+            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Logs</span>
+        </a>
+    </nav>
+</body>
+
+</html>
+
+<!-- Execution Token Vault -->

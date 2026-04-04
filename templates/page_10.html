@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Sentinel Desk | Command Center</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#aeb3bc",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed": "#dde3ec",
+                        "primary-fixed-dim": "#e9c349",
+                        "error-container": "#93000a",
+                        "surface-tint": "#e9c349",
+                        "tertiary-fixed": "#dee2ec",
+                        "on-secondary": "#2b3138",
+                        "surface-container-low": "#0e1117",
+                        "on-secondary-container": "#b0b5be",
+                        "primary-fixed": "#ffe088",
+                        "secondary-fixed-dim": "#c1c7d0",
+                        "on-tertiary-fixed-variant": "#42474f",
+                        "on-primary-fixed": "#241a00",
+                        "on-tertiary-container": "#40454d",
+                        "surface-container-lowest": "#050608",
+                        "surface-variant": "#2a2f3a",
+                        "on-surface": "#dfe2eb",
+                        "secondary-container": "#1a1e26",
+                        "on-secondary-fixed": "#161c23",
+                        "on-primary-fixed-variant": "#574500",
+                        "outline": "#99907c",
+                        "inverse-on-surface": "#2d3137",
+                        "surface-container-high": "#20252f",
+                        "primary": "#f2ca50",
+                        "tertiary": "#caced8",
+                        "tertiary-fixed-dim": "#c2c7d0",
+                        "primary-container": "#d4af37",
+                        "on-surface-variant": "#d0c5af",
+                        "on-error": "#690005",
+                        "secondary": "#c1c7d0",
+                        "outline-variant": "#4d4635",
+                        "surface-bright": "#353940",
+                        "on-primary-container": "#554300",
+                        "on-secondary-fixed-variant": "#41474f",
+                        "surface-dim": "#0a0c10",
+                        "surface-container": "#12161f",
+                        "on-tertiary": "#2c3138",
+                        "on-tertiary-fixed": "#171c23",
+                        "inverse-surface": "#dfe2eb",
+                        "surface": "#0a0c10",
+                        "surface-container-highest": "#2a2f3a",
+                        "on-primary": "#3c2f00",
+                        "error": "#ffb4ab",
+                        "background": "#0a0c10",
+                        "inverse-primary": "#735c00",
+                        "on-background": "#dfe2eb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Space Grotesk"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        body {
+            background-color: #0a0c10;
+            background-image:
+                radial-gradient(circle at 85% 15%, rgba(242, 202, 80, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 10% 90%, rgba(242, 202, 80, 0.03) 0%, transparent 50%);
+            min-height: 100dvh;
+        }
+
+        .mesh-gradient {
+            background-color: #0a0c10;
+            background-image:
+                radial-gradient(at 100% 0%, rgba(242, 202, 80, 0.08) 0px, transparent 50%),
+                radial-gradient(at 80% 20%, rgba(212, 175, 55, 0.05) 0px, transparent 40%);
+        }
+
+        .card-expand-overlay {
+            background: linear-gradient(to top, #12161f 0%, transparent 100%);
+        }
+
+        .pulse-dot {
+            position: relative;
+        }
+
+        .pulse-dot::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: #f2ca50;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: ripple 2s infinite;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        .chart-glow {
+            filter: drop-shadow(0 0 8px rgba(242, 202, 80, 0.2));
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary/30 selection:text-primary mesh-gradient">
+    <!-- TopAppBar -->
+    <header class="bg-[#0a0c10]/80 backdrop-blur-md docked full-width top-0 z-50 border-b border-primary/10">
+        <div class="flex justify-between items-center w-full px-6 py-4">
+            <div class="flex items-center gap-4">
+                <span class="material-symbols-outlined text-[#f2ca50]" data-icon="security">security</span>
+                <h1 class="text-xl font-bold tracking-tighter text-[#f2ca50] uppercase">Sentinel Desk</h1>
+            </div>
+            <div
+                class="flex items-center gap-2 px-3 py-1 bg-surface-container-highest rounded-sm border border-outline-variant/15">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+                <span class="font-label text-[10px] uppercase tracking-widest text-[#dfe2eb]/60">Active</span>
+            </div>
+        </div>
+    </header>
+    <main class="pt-24 pb-32 px-4 max-w-lg mx-auto">
+        <!-- 1. Hero Section (Portfolio Value) -->
+        <section class="mb-8">
+            <div class="bg-surface-container-low border-l-4 border-primary p-6 shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-4 -right-4 opacity-5">
+                    <span class="material-symbols-outlined text-9xl"
+                        data-icon="account_balance_wallet">account_balance_wallet</span>
+                </div>
+                <div class="relative z-10">
+                    <p class="font-label text-[10px] uppercase tracking-[0.2em] text-on-surface-variant mb-1">
+                        Consolidated Value</p>
+                    <div class="flex items-baseline gap-3">
+                        <h2 class="text-4xl font-headline font-extrabold tracking-tighter text-on-surface">
+                            ₹12,40,500
+                        </h2>
+                        <span
+                            class="font-label text-emerald-400 text-sm font-bold bg-emerald-400/10 px-2 py-0.5 rounded-sm">+2.4%</span>
+                    </div>
+                    <div class="mt-6 flex justify-between border-t border-outline-variant/10 pt-4">
+                        <div>
+                            <p class="font-label text-[9px] uppercase text-on-surface-variant">Active Agents</p>
+                            <p class="text-lg font-headline font-bold">3</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="font-label text-[9px] uppercase text-on-surface-variant">Threats</p>
+                            <p class="text-lg font-headline font-bold text-primary">14</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-label text-[9px] uppercase text-on-surface-variant">Risk</p>
+                            <p class="text-lg font-headline font-bold text-emerald-400">Low</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- 2. Module Cards Grid -->
+        <div class="space-y-4">
+            <!-- Agent Brainstorming Card -->
+            <div class="bg-surface-container border border-primary/5 p-5 relative overflow-hidden group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-sm"
+                            data-icon="psychology">psychology</span>
+                        <h3 class="font-headline font-bold text-xs uppercase tracking-wider text-primary">Agent
+                            Brainstorming</h3>
+                    </div>
+                    <button class="text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-lg" data-icon="open_in_full">open_in_full</span>
+                    </button>
+                </div>
+                <div class="space-y-3">
+                    <div class="p-3 bg-surface-container-lowest border-l border-primary/40">
+                        <p class="font-label text-[11px] text-on-surface/80 leading-relaxed line-clamp-2">
+                            <span class="text-primary font-bold">[Analyst]</span> Analyzing TSLA sentiment across 42
+                            high-frequency data streams...
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <!-- ArmorIQ Policy Card -->
+            <div class="bg-surface-container border border-primary/5 p-5 relative group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-sm" data-icon="policy">policy</span>
+                        <h3 class="font-headline font-bold text-xs uppercase tracking-wider text-primary">ArmorIQ Policy
+                        </h3>
+                    </div>
+                    <button class="text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-lg" data-icon="open_in_full">open_in_full</span>
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-2">
+                    <span
+                        class="px-2 py-1 bg-primary/10 text-primary font-label text-[9px] uppercase font-bold border border-primary/20">AAPL</span>
+                    <span
+                        class="px-2 py-1 bg-primary/10 text-primary font-label text-[9px] uppercase font-bold border border-primary/20">MSFT</span>
+                    <span
+                        class="px-2 py-1 bg-primary/10 text-primary font-label text-[9px] uppercase font-bold border border-primary/20">NIFTY50</span>
+                </div>
+                <p class="text-[10px] font-label text-emerald-400 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[10px]" data-icon="check_circle">check_circle</span>
+                    Compliance: Sovereign Vault (Active)
+                </p>
+            </div>
+            <!-- Trade Pipeline Card -->
+            <div class="bg-surface-container border border-primary/5 p-5 relative group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-sm"
+                            data-icon="timeline">timeline</span>
+                        <h3 class="font-headline font-bold text-xs uppercase tracking-wider text-primary">Trade Pipeline
+                        </h3>
+                    </div>
+                    <button class="text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-lg" data-icon="open_in_full">open_in_full</span>
+                    </button>
+                </div>
+                <div class="bg-surface-container-lowest p-3 border-t-2 border-primary">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-label text-[9px] text-primary uppercase mb-1">Step 03: Active</p>
+                            <h4 class="font-headline font-bold text-[11px]">ArmorIQ Interception</h4>
+                        </div>
+                        <span class="material-symbols-outlined text-primary animate-pulse text-lg"
+                            data-icon="security">security</span>
+                    </div>
+                    <div class="mt-2 h-1 w-full bg-surface-container-highest">
+                        <div class="h-full bg-primary w-2/3"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Security Vault Card -->
+            <div class="bg-surface-container border border-primary/5 p-5 relative group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-sm"
+                            data-icon="enhanced_encryption">enhanced_encryption</span>
+                        <h3 class="font-headline font-bold text-xs uppercase tracking-wider text-primary">Security Vault
+                        </h3>
+                    </div>
+                    <button class="text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-lg" data-icon="open_in_full">open_in_full</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-12 h-12">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle class="text-surface-container-highest" cx="24" cy="24" fill="transparent" r="21"
+                                stroke="currentColor" stroke-width="3"></circle>
+                            <circle class="text-primary" cx="24" cy="24" fill="transparent" r="21" stroke="currentColor"
+                                stroke-dasharray="132" stroke-dashoffset="10" stroke-width="3"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold">92%</div>
+                    </div>
+                    <div>
+                        <p class="font-label text-[10px] text-on-surface/60 uppercase tracking-widest">Integrity Optimal
+                        </p>
+                        <p class="text-[9px] font-label text-primary uppercase">Tokens: Verified (24/24)</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Audit Logs Card -->
+            <div class="bg-surface-container border border-primary/5 p-5 relative group">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-sm"
+                            data-icon="receipt_long">receipt_long</span>
+                        <h3 class="font-headline font-bold text-xs uppercase tracking-wider text-primary">Audit Logs
+                        </h3>
+                    </div>
+                    <button class="text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-lg" data-icon="open_in_full">open_in_full</span>
+                    </button>
+                </div>
+                <div class="space-y-2">
+                    <div
+                        class="flex items-center gap-3 text-[10px] font-label text-on-surface-variant/80 py-1 border-b border-outline-variant/5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span>14:22:02 - Order Executed [TSLA]</span>
+                    </div>
+                    <div
+                        class="flex items-center gap-3 text-[10px] font-label text-on-surface-variant/80 py-1 border-b border-outline-variant/5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                        <span>14:21:59 - Policy Verified [P-04]</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-[10px] font-label text-on-surface-variant/80 py-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                        <span>14:20:11 - Blocked Attempt [DOGE]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- BottomNavBar -->
+    <nav
+        class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 pb-safe px-4 bg-[#0a0c10]/95 backdrop-blur-md border-t border-primary/10 shadow-[0_-4px_24px_rgba(0,0,0,0.6)]">
+        <a class="flex flex-col items-center justify-center text-[#f2ca50] bg-surface-container-highest border border-primary/10 rounded-sm py-2 px-4 transition-all active:scale-90 duration-150"
+            href="#">
+            <span class="material-symbols-outlined mb-1" data-icon="dashboard">dashboard</span>
+            <span class="font-label text-[9px] uppercase tracking-widest font-bold">Dashboard</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all active:scale-90 duration-150"
+            href="#">
+            <span class="material-symbols-outlined mb-1" data-icon="security_update_good">security_update_good</span>
+            <span class="font-label text-[9px] uppercase tracking-widest">Policies</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all active:scale-90 duration-150"
+            href="#">
+            <span class="material-symbols-outlined mb-1" data-icon="analytics">analytics</span>
+            <span class="font-label text-[9px] uppercase tracking-widest">Pipeline</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all active:scale-90 duration-150"
+            href="#">
+            <span class="material-symbols-outlined mb-1" data-icon="enhanced_encryption">enhanced_encryption</span>
+            <span class="font-label text-[9px] uppercase tracking-widest">Vault</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all active:scale-90 duration-150"
+            href="#">
+            <span class="material-symbols-outlined mb-1" data-icon="receipt_long">receipt_long</span>
+            <span class="font-label text-[9px] uppercase tracking-widest">Logs</span>
+        </a>
+    </nav>
+</body>
+
+</html>

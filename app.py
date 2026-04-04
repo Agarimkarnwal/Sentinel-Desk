@@ -16,7 +16,28 @@ POLICY_FILE = os.path.join(os.path.dirname(__file__), "enforcement", "policy.yam
 
 
 @app.route("/")
-def index():
+@app.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
+
+@app.route("/policies")
+def policies():
+    return render_template("policies.html")
+
+@app.route("/pipeline")
+def pipeline():
+    return render_template("pipeline.html")
+
+@app.route("/vault")
+def vault():
+    return render_template("vault.html")
+
+@app.route("/logs")
+def logs():
+    return render_template("logs.html")
+
+@app.route("/old")
+def old_ui():
     return render_template("index.html")
 
 
