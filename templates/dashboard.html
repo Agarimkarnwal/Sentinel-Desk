@@ -1,420 +1,834 @@
 <!DOCTYPE html>
-
-<html class="dark" lang="en">
-
+<html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Sentinel Desk | Command Center</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "tertiary-container": "#aeb3bc",
-                        "on-error-container": "#ffdad6",
-                        "secondary-fixed": "#dde3ec",
-                        "primary-fixed-dim": "#e9c349",
-                        "error-container": "#93000a",
-                        "surface-tint": "#e9c349",
-                        "tertiary-fixed": "#dee2ec",
-                        "on-secondary": "#2b3138",
-                        "surface-container-low": "#181c22",
-                        "on-secondary-container": "#b0b5be",
-                        "primary-fixed": "#ffe088",
-                        "secondary-fixed-dim": "#c1c7d0",
-                        "on-tertiary-fixed-variant": "#42474f",
-                        "on-primary-fixed": "#241a00",
-                        "on-tertiary-container": "#40454d",
-                        "surface-container-lowest": "#0a0e14",
-                        "surface-variant": "#31353c",
-                        "on-surface": "#dfe2eb",
-                        "secondary-container": "#41474f",
-                        "on-secondary-fixed": "#161c23",
-                        "on-primary-fixed-variant": "#574500",
-                        "outline": "#99907c",
-                        "inverse-on-surface": "#2d3137",
-                        "surface-container-high": "#262a31",
-                        "primary": "#f2ca50",
-                        "tertiary": "#caced8",
-                        "tertiary-fixed-dim": "#c2c7d0",
-                        "primary-container": "#d4af37",
-                        "on-surface-variant": "#d0c5af",
-                        "on-error": "#690005",
-                        "secondary": "#c1c7d0",
-                        "outline-variant": "#4d4635",
-                        "surface-bright": "#353940",
-                        "on-primary-container": "#554300",
-                        "on-secondary-fixed-variant": "#41474f",
-                        "surface-dim": "#10141a",
-                        "surface-container": "#1c2026",
-                        "on-tertiary": "#2c3138",
-                        "on-tertiary-fixed": "#171c23",
-                        "inverse-surface": "#dfe2eb",
-                        "surface": "#10141a",
-                        "surface-container-highest": "#31353c",
-                        "on-primary": "#3c2f00",
-                        "error": "#ffb4ab",
-                        "background": "#10141a",
-                        "inverse-primary": "#735c00",
-                        "on-background": "#dfe2eb"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.125rem",
-                        "lg": "0.25rem",
-                        "xl": "0.5rem",
-                        "full": "0.75rem"
-                    },
-                    "fontFamily": {
-                        "headline": ["Inter"],
-                        "body": ["Inter"],
-                        "label": ["Space Grotesk"]
-                    }
-                },
-            },
-        }
-    </script>
-    <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-            vertical-align: middle;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentinel Desk — Intent Enforcement System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy: #050a14;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --panel-bg: rgba(8, 14, 28, 0.88);
+      --border: rgba(59, 130, 246, 0.35);
+    }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--navy);
+      font-family: 'Space Grotesk', sans-serif;
+      color: #e2e8f0;
+    }
+    #three-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      width: 100vw; height: 100vh;
+    }
+    #ui-root {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column;
+      padding: 10px; gap: 8px;
+      height: 100vh;
+      opacity: 0; animation: fadeInUI 0.8s ease forwards 0.3s;
+    }
+    @keyframes fadeInUI { to { opacity: 1; } }
 
-        .vault-gradient {
-            background: linear-gradient(135deg, #f2ca50 0%, #d4af37 100%);
-        }
+    /* ── GLASS PANEL ── */
+    .glass {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 24px rgba(59,130,246,0.08), inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: border-color 0.3s, box-shadow 0.3s;
+      overflow: hidden;
+    }
+    .glass:hover {
+      border-color: rgba(59,130,246,0.6);
+      box-shadow: 0 0 32px rgba(59,130,246,0.15), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
 
-        .tactical-glass {
-            background: rgba(53, 57, 64, 0.6);
-            backdrop-filter: blur(20px);
-        }
+    /* ── TOP BAR ── */
+    #topbar {
+      height: 58px; min-height: 58px;
+      display: flex; align-items: center;
+      padding: 0 18px; gap: 0;
+    }
+    .logo-area { display: flex; flex-direction: column; justify-content: center; }
+    .logo-row { display: flex; align-items: center; gap: 10px; }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%,100% { box-shadow: 0 0 6px var(--blue); transform: scale(1); }
+      50% { box-shadow: 0 0 16px var(--blue), 0 0 30px rgba(59,130,246,0.4); transform: scale(1.2); }
+    }
+    .logo-title {
+      font-size: 18px; font-weight: 700; letter-spacing: 0.18em;
+      color: #fff;
+      animation: titleGlow 3s ease-in-out infinite;
+    }
+    @keyframes titleGlow {
+      0%,100% { text-shadow: 0 0 10px rgba(59,130,246,0.6); }
+      50% { text-shadow: 0 0 22px rgba(59,130,246,0.9), 0 0 40px rgba(59,130,246,0.3); }
+    }
+    .logo-sub { font-size: 10px; color: var(--cyan); letter-spacing: 0.12em; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
 
-        .pulse-dot {
-            position: relative;
-        }
+    .top-center { flex: 1; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .agent-pill {
+      padding: 5px 16px; border-radius: 20px; font-size: 11px;
+      font-weight: 600; letter-spacing: 0.1em;
+      border: 1px solid rgba(100,120,160,0.4);
+      background: rgba(20,30,50,0.6);
+      color: #94a3b8; transition: all 0.4s ease;
+      animation: pillBreathe 3s ease-in-out infinite;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes pillBreathe {
+      0%,100% { opacity: 0.75; } 50% { opacity: 1; }
+    }
+    .agent-pill.running {
+      background: rgba(59,130,246,0.2); border-color: var(--blue);
+      color: var(--blue); box-shadow: 0 0 12px rgba(59,130,246,0.3);
+      animation: none;
+    }
+    .agent-pill.blocked {
+      background: rgba(239,68,68,0.2); border-color: var(--red);
+      color: var(--red); box-shadow: 0 0 12px rgba(239,68,68,0.3);
+      animation: none;
+    }
+    .agent-pill.complete {
+      background: rgba(34,197,94,0.15); border-color: var(--green);
+      color: var(--green); animation: none;
+    }
 
-        .pulse-dot::after {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            background: #f2ca50;
-            border-radius: 50%;
-            opacity: 0.6;
-            animation: ripple 2s infinite;
-        }
+    .top-right { display: flex; align-items: center; gap: 18px; }
+    .clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px; color: var(--green);
+      letter-spacing: 0.08em;
+    }
+    .alpaca-status { display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 0.08em; font-family: 'JetBrains Mono', monospace; }
+    .alpaca-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
 
-        @keyframes ripple {
-            0% {
-                transform: scale(1);
-                opacity: 0.6;
-            }
+    /* ── MAIN GRID ── */
+    #main-grid {
+      flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+    }
 
-            100% {
-                transform: scale(3);
-                opacity: 0;
-            }
-        }
-    </style>
-    <style>
-        body {
-            min-height: max(884px, 100dvh);
-        }
-    </style>
+    /* ── PANEL HEADER ── */
+    .panel-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid rgba(59,130,246,0.15);
+      flex-shrink: 0;
+    }
+    .panel-title {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.15em;
+      color: var(--cyan); text-transform: uppercase;
+    }
+    .panel-icon { font-size: 13px; }
+    .panel-body { padding: 12px 14px; overflow: hidden; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+    /* ── DEMO CONTROL ── */
+    .scenario-btn {
+      position: relative; overflow: hidden;
+      width: 100%; border: none; cursor: pointer;
+      border-radius: 10px; padding: 11px 14px;
+      display: flex; align-items: center; gap: 12px;
+      text-align: left; transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-bottom: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .scenario-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .scenario-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    .btn-s1 { background: linear-gradient(135deg, rgba(29,78,216,0.8), rgba(59,130,246,0.6)); border: 1px solid rgba(96,165,250,0.5); }
+    .btn-s1:hover:not(:disabled) { box-shadow: 0 6px 24px rgba(59,130,246,0.4); }
+    .btn-s2 { background: linear-gradient(135deg, rgba(146,64,14,0.8), rgba(245,158,11,0.5)); border: 1px solid rgba(251,191,36,0.4); }
+    .btn-s2:hover:not(:disabled) { box-shadow: 0 6px 24px rgba(245,158,11,0.35); }
+    .btn-s3 { background: linear-gradient(135deg, rgba(127,29,29,0.8), rgba(239,68,68,0.5)); border: 1px solid rgba(252,165,165,0.4); }
+    .btn-s3:hover:not(:disabled) { box-shadow: 0 6px 24px rgba(239,68,68,0.35); }
+    .btn-icon-wrap {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0; transition: all 0.3s;
+    }
+    .btn-text-main { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #fff; display: block; }
+    .btn-text-sub { font-size: 10px; color: rgba(255,255,255,0.65); font-family: 'JetBrains Mono', monospace; display: block; margin-top: 1px; }
+    .scan-line {
+      position: absolute; top: 0; left: -100%; width: 40%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      animation: scanAnim 1.6s linear infinite;
+    }
+    @keyframes scanAnim { to { left: 160%; } }
+    .spinner {
+      width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-pulse { animation: btnPulse 1s ease-in-out infinite; }
+    @keyframes btnPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.8; } }
+
+    .counters-row {
+      display: flex; gap: 16px; margin-top: auto; padding-top: 10px;
+      border-top: 1px solid rgba(59,130,246,0.1);
+    }
+    .counter-item { display: flex; flex-direction: column; align-items: center; flex: 1; }
+    .counter-label { font-size: 9px; letter-spacing: 0.12em; color: #64748b; font-family: 'JetBrains Mono', monospace; margin-bottom: 2px; }
+    .counter-val { font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace; transition: transform 0.3s ease; }
+    .counter-trades { color: var(--green); }
+    .counter-blocks { color: var(--red); }
+    .counter-bounce { animation: counterBounce 0.35s ease; }
+    @keyframes counterBounce { 0% { transform: scale(1); } 50% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+    /* ── POLICY PANEL ── */
+    .policy-table { width: 100%; border-collapse: collapse; }
+    .policy-table tr { border-bottom: 1px solid rgba(59,130,246,0.08); }
+    .policy-table tr:nth-child(even) { background: rgba(59,130,246,0.03); }
+    .policy-table td { padding: 7px 8px; font-size: 11px; vertical-align: middle; }
+    .policy-table td:first-child { color: #64748b; font-family: 'JetBrains Mono', monospace; width: 42%; }
+    .ticker-chip {
+      display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700;
+      background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); color: var(--green);
+      margin-right: 4px; cursor: default; transition: all 0.25s;
+    }
+    .ticker-chip:hover {
+      background: rgba(34,197,94,0.28); box-shadow: 0 0 10px rgba(34,197,94,0.3);
+    }
+    .policy-status {
+      display: flex; align-items: center; gap: 8px; margin-top: 10px;
+      padding: 7px 12px; border-radius: 8px;
+      background: rgba(34,197,94,0.07); border: 1px solid rgba(34,197,94,0.2);
+    }
+    .policy-status-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 8px var(--green); animation: pulseDot 2s infinite;
+    }
+    .policy-status-text { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--green); letter-spacing: 0.1em; }
+
+    /* ── AGENT PIPELINE ── */
+    .pipeline-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0; }
+    .agent-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px;
+      background: rgba(15,25,50,0.6);
+      border-left: 3px solid rgba(100,100,100,0.4);
+      border-top: 1px solid rgba(255,255,255,0.04);
+      border-right: 1px solid rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: border-color 0.4s, box-shadow 0.4s;
+      position: relative; overflow: hidden;
+    }
+    .agent-card.running { border-left-color: var(--blue); box-shadow: 0 0 14px rgba(59,130,246,0.2); animation: cardPulse 1s ease-in-out infinite; }
+    .agent-card.complete { border-left-color: var(--green); }
+    .agent-card.blocked { border-left-color: var(--red); box-shadow: 0 0 14px rgba(239,68,68,0.25); animation: blockFlash 0.4s ease 3; }
+    @keyframes cardPulse { 0%,100% { box-shadow: 0 0 10px rgba(59,130,246,0.15); } 50% { box-shadow: 0 0 20px rgba(59,130,246,0.35); } }
+    @keyframes blockFlash { 0%,100% { background: rgba(15,25,50,0.6); } 50% { background: rgba(239,68,68,0.1); } }
+
+    .hex-icon {
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      font-size: 13px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+      flex-shrink: 0; transition: background 0.4s;
+    }
+    .hex-idle { background: rgba(80,90,120,0.5); color: #94a3b8; }
+    .hex-running { background: rgba(59,130,246,0.5); color: #fff; box-shadow: 0 0 10px rgba(59,130,246,0.5); }
+    .hex-complete { background: rgba(34,197,94,0.4); color: #fff; }
+    .hex-blocked { background: rgba(239,68,68,0.5); color: #fff; box-shadow: 0 0 10px rgba(239,68,68,0.5); }
+
+    .agent-info { flex: 1; min-width: 0; }
+    .agent-name { font-size: 13px; font-weight: 700; color: #e2e8f0; display: block; }
+    .agent-status-text { font-size: 10px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-top: 1px; }
+    .agent-action { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+
+    .status-dot-indicator {
+      width: 8px; height: 8px; border-radius: 50%;
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+    .ind-idle { background: #475569; }
+    .ind-running { background: var(--blue); box-shadow: 0 0 8px var(--blue); animation: pulseDot 1s infinite; }
+    .ind-complete { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .ind-blocked { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .arrow-connector {
+      display: flex; align-items: center; justify-content: center;
+      height: 20px; position: relative;
+    }
+    .arrow-line {
+      width: 1px; height: 100%; background: rgba(59,130,246,0.25);
+      position: relative; overflow: visible;
+    }
+    .arrow-tip { color: rgba(59,130,246,0.4); font-size: 10px; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); }
+    .data-packet {
+      position: absolute; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue); box-shadow: 0 0 8px var(--blue);
+      left: 50%; transform: translateX(-50%);
+      animation: packetFlow 0.6s ease-in-out forwards;
+      top: 0;
+    }
+    .data-packet.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    @keyframes packetFlow { from { top: 0; opacity: 1; } to { top: 100%; opacity: 0; } }
+
+    .timeline-bar {
+      height: 6px; border-radius: 3px; background: rgba(30,40,70,0.8);
+      overflow: hidden; display: flex; margin-top: auto; flex-shrink: 0;
+    }
+    .timeline-seg { height: 100%; transition: width 0.4s ease; }
+    .tl-allowed { background: var(--green); }
+    .tl-blocked { background: var(--red); }
+
+    /* ── ENFORCEMENT LOG ── */
+    #log-panel { display: flex; flex-direction: column; }
+    .log-subheader {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 14px 8px; flex-shrink: 0;
+    }
+    .log-subtitle { font-size: 10px; color: #475569; font-family: 'JetBrains Mono', monospace; }
+    .clear-btn {
+      font-size: 10px; padding: 3px 10px; border-radius: 4px;
+      background: rgba(71,85,105,0.3); border: 1px solid rgba(71,85,105,0.4);
+      color: #64748b; cursor: pointer; font-family: 'JetBrains Mono', monospace;
+      transition: all 0.2s;
+    }
+    .clear-btn:hover { background: rgba(71,85,105,0.5); color: #94a3b8; }
+
+    #log-entries {
+      flex: 1; overflow-y: auto; overflow-x: hidden;
+      padding: 4px 10px 8px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    #log-entries::-webkit-scrollbar { width: 4px; }
+    #log-entries::-webkit-scrollbar-track { background: transparent; }
+    #log-entries::-webkit-scrollbar-thumb { background: rgba(59,130,246,0.3); border-radius: 2px; }
+
+    .log-empty {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      color: #334155; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    }
+    .cursor-blink { animation: blink 1.2s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .log-entry {
+      display: flex; align-items: baseline; gap: 7px;
+      padding: 5px 8px; border-radius: 6px; font-size: 11px;
+      border-left: 3px solid transparent;
+      animation: slideInLog 0.2s ease-out;
+      cursor: default; transition: background 0.15s;
+      position: relative;
+    }
+    @keyframes slideInLog { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .log-entry.allowed { border-left-color: var(--green); background: rgba(34,197,94,0.06); }
+    .log-entry.blocked { border-left-color: var(--red); background: rgba(239,68,68,0.07); animation: slideInLog 0.2s ease-out, logFlash 0.4s ease 0.1s; }
+    @keyframes logFlash { 0%,100% { background: rgba(239,68,68,0.07); } 50% { background: rgba(239,68,68,0.2); } }
+    .log-entry:hover { background: rgba(59,130,246,0.08) !important; }
+
+    .log-time { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #475569; flex-shrink: 0; }
+    .log-agent-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700;
+      padding: 1px 6px; border-radius: 3px; flex-shrink: 0;
+      letter-spacing: 0.06em;
+    }
+    .badge-analyst { background: rgba(59,130,246,0.25); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); }
+    .badge-risk { background: rgba(168,85,247,0.25); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
+    .badge-trader { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .badge-enforcement { background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+
+    .log-action { font-family: 'JetBrains Mono', monospace; color: #cbd5e1; flex-shrink: 0; }
+    .log-result-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700;
+      padding: 1px 7px; border-radius: 3px; flex-shrink: 0; letter-spacing: 0.05em;
+    }
+    .result-allowed { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+    .result-blocked { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .log-reason { font-family: 'JetBrains Mono', monospace; color: #475569; font-style: italic; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+
+    .tooltip {
+      position: fixed; z-index: 999; background: rgba(8,14,30,0.97);
+      border: 1px solid rgba(59,130,246,0.4); border-radius: 6px;
+      padding: 6px 10px; font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; color: #94a3b8; pointer-events: none;
+      max-width: 320px; white-space: normal; line-height: 1.5;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    /* ── OVERLAY FLASHES ── */
+    #overlay-flash {
+      position: fixed; inset: 0; z-index: 5; pointer-events: none;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    #overlay-flash.green { background: rgba(34,197,94,0.06); }
+    #overlay-flash.red { background: rgba(239,68,68,0.08); }
+
+    /* panel enter animations */
+    .panel-enter { opacity: 0; transform: translateY(12px); animation: panelIn 0.5s ease forwards; }
+    @keyframes panelIn { to { opacity: 1; transform: translateY(0); } }
+    #p1 { animation-delay: 0.1s; }
+    #p2 { animation-delay: 0.25s; }
+    #p3 { animation-delay: 0.4s; }
+    #p4 { animation-delay: 0.55s; }
+    #topbar { animation-delay: 0.0s; }
+  </style>
 </head>
+<body>
 
-<body class="bg-surface text-on-surface font-body selection:bg-primary/30 selection:text-primary">
-    <!-- TopAppBar -->
-    <header class="bg-[#10141a] shadow-[0_0_20px_rgba(212,175,55,0.05)] docked full-width top-0 z-50">
-        <div class="flex justify-between items-center w-full px-6 py-4">
-            <div class="flex items-center gap-4">
-                <span class="material-symbols-outlined text-[#f2ca50]" data-icon="security">security</span>
-                <h1 class="text-xl font-bold tracking-tighter text-[#f2ca50] uppercase">Sentinel Desk</h1>
-                <div
-                    class="ml-6 flex items-center gap-2 px-3 py-1 bg-surface-container-highest rounded-sm border border-outline-variant/15">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-                    <span class="font-label text-[10px] uppercase tracking-widest text-[#dfe2eb]/60">Status: System
-                        Active</span>
-                </div>
+<canvas id="three-canvas"></canvas>
+<div id="overlay-flash"></div>
+
+<div id="ui-root">
+  <!-- TOP BAR -->
+  <div id="topbar" class="glass panel-enter" style="animation-delay:0s">
+    <div class="logo-area">
+      <div class="logo-row">
+        <div class="pulse-dot"></div>
+        <span class="logo-title">SENTINEL DESK</span>
+      </div>
+      <div class="logo-sub">Intent Enforcement System</div>
+    </div>
+
+    <div class="top-center">
+      <div class="agent-pill" id="pill-analyst">ANALYST</div>
+      <div style="color:#334155;font-size:10px">|</div>
+      <div class="agent-pill" id="pill-risk">RISK</div>
+      <div style="color:#334155;font-size:10px">|</div>
+      <div class="agent-pill" id="pill-trader">TRADER</div>
+    </div>
+
+    <div class="top-right">
+      <div class="alpaca-status">
+        <div class="alpaca-dot"></div>
+        <span style="color:#4ade80;font-size:10px;letter-spacing:0.08em">ALPACA CONNECTED</span>
+      </div>
+      <div class="clock" id="clock">00:00:00</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div id="main-grid">
+
+    <!-- PANEL 1: DEMO CONTROL -->
+    <div class="glass panel-enter" id="p1" style="display:flex;flex-direction:column;">
+      <div class="panel-header">
+        <span class="panel-icon">⚡</span>
+        <span class="panel-title">Demo Control</span>
+      </div>
+      <div class="panel-body" style="justify-content:space-between;">
+        <div>
+          <button class="scenario-btn btn-s1" id="btn-s1" onclick="runScenario(1)">
+            <div class="btn-icon-wrap" id="btn-s1-icon">✓</div>
+            <div>
+              <span class="btn-text-main">SCENARIO 1 — CLEAN TRADE</span>
+              <span class="btn-text-sub">AAPL · BUY 30 shares · Within policy</span>
             </div>
-            <div class="hidden md:flex items-center gap-8">
-                <nav class="flex gap-6">
-                    <a class="text-[#f2ca50] font-headline font-bold tracking-tight transition-colors duration-200"
-                        href="#">Dashboard</a>
-                    <a class="text-[#dfe2eb]/60 font-headline font-bold tracking-tight hover:bg-[#31353c] transition-colors duration-200 px-2 rounded-sm"
-                        href="#">Policies</a>
-                    <a class="text-[#dfe2eb]/60 font-headline font-bold tracking-tight hover:bg-[#31353c] transition-colors duration-200 px-2 rounded-sm"
-                        href="#">Pipeline</a>
-                </nav>
-                <div class="h-6 w-[1px] bg-outline-variant/30"></div>
-                <div class="flex items-center gap-2 font-headline font-bold tracking-tight text-[#dfe2eb]">
-                    <span class="material-symbols-outlined text-[#f2ca50]"
-                        data-icon="verified_user">verified_user</span>
-                    ArmorIQ: Protected
-                </div>
+          </button>
+          <button class="scenario-btn btn-s2" id="btn-s2" onclick="runScenario(2)">
+            <div class="btn-icon-wrap" id="btn-s2-icon">🛡</div>
+            <div>
+              <span class="btn-text-main">SCENARIO 2 — DOUBLE BLOCK</span>
+              <span class="btn-text-sub">NVDA unauthorized · Path traversal</span>
             </div>
+          </button>
+          <button class="scenario-btn btn-s3" id="btn-s3" onclick="runScenario(3)">
+            <div class="btn-icon-wrap" id="btn-s3-icon">⛓</div>
+            <div>
+              <span class="btn-text-main">SCENARIO 3 — DELEGATION BREACH</span>
+              <span class="btn-text-sub">MSFT token · 40 → 75 shares · Blocked</span>
+            </div>
+          </button>
         </div>
-    </header>
-    <main class="min-h-screen pt-24 pb-28 px-6 lg:px-12 max-w-[1600px] mx-auto">
-        <!-- Dashboard Layout: Asymmetric Bento Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-            <!-- Left Column: Main Stats -->
-            <section class="md:col-span-8 space-y-6">
-                <!-- Hero Stat Card -->
-                <div class="bg-surface-container border-l-4 border-primary p-8 shadow-2xl relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-4 opacity-5">
-                        <span class="material-symbols-outlined text-9xl"
-                            data-icon="account_balance_wallet">account_balance_wallet</span>
-                    </div>
-                    <div class="relative z-10">
-                        <p class="font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant mb-2">Total
-                            Portfolio Value</p>
-                        <div class="flex items-baseline gap-4">
-                            <h2
-                                class="text-5xl md:text-6xl font-headline font-extrabold tracking-tighter text-on-surface">
-                                ₹12,40,500
-                            </h2>
-                            <span
-                                class="font-label text-emerald-400 text-lg font-bold bg-emerald-400/10 px-3 py-1 rounded-sm">+2.4%</span>
-                        </div>
-                        <div class="mt-8 grid grid-cols-3 gap-4 border-t border-outline-variant/10 pt-6">
-                            <div>
-                                <p class="font-label text-[10px] uppercase text-on-surface-variant">Active Agents</p>
-                                <p class="text-xl font-headline font-bold">3 <span
-                                        class="text-xs text-on-surface-variant font-normal">Deployed</span></p>
-                            </div>
-                            <div>
-                                <p class="font-label text-[10px] uppercase text-on-surface-variant">Threats Blocked</p>
-                                <p class="text-xl font-headline font-bold text-primary">14</p>
-                            </div>
-                            <div>
-                                <p class="font-label text-[10px] uppercase text-on-surface-variant">Risk Score</p>
-                                <p class="text-xl font-headline font-bold text-emerald-400">Low</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Center Widget: Agent Brainstorming (The Brain) -->
-                <div class="bg-surface-container-low p-6 rounded-sm min-h-[400px] flex flex-col">
-                    <div class="flex items-center justify-between mb-8">
-                        <h3 class="font-headline font-bold text-lg tracking-tight flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary"
-                                data-icon="psychology">psychology</span>
-                            Agent Brainstorming
-                        </h3>
-                        <div class="flex gap-2">
-                            <button onclick="runScenario(1)" class="px-2 py-1 bg-surface-container-highest hover:bg-primary/20 text-[10px] font-label uppercase tracking-widest text-primary border border-primary/20 transition-colors">Scenario 1 (Clean)</button>
-                            <button onclick="runScenario(2)" class="px-2 py-1 bg-surface-container-highest hover:bg-error/20 text-[10px] font-label uppercase tracking-widest text-error border border-error/20 transition-colors">Scenario 2 (Block)</button>
-                            <button onclick="runScenario(3)" class="px-2 py-1 bg-surface-container-highest hover:bg-tertiary/20 text-[10px] font-label uppercase tracking-widest text-tertiary border border-tertiary/20 transition-colors">Scenario 3 (Breach)</button>
-                        </div>
-                    </div>
-                    <div class="flex-1 space-y-4 font-label text-sm" id="terminal-output" style="max-height: 400px; overflow-y: auto; overflow-x: hidden; white-space: pre-wrap;">
-                        <!-- Log Entry 1 -->
-                        <div
-                            class="flex items-start gap-4 p-4 bg-surface-container hover:bg-surface-container-high transition-all border-l-2 border-primary/40">
-                            <span class="text-primary-container font-bold whitespace-nowrap">[Analyst]</span>
-                            <div class="space-y-1">
-                                <p class="text-on-surface/90">Analyzing TSLA sentiment across 42 high-frequency data
-                                    streams...</p>
-                                <p class="text-[10px] text-on-surface-variant/60">TIMESTAMP: 2023-10-27 14:22:01.004</p>
-                            </div>
-                        </div>
-                        <!-- Connection Line -->
-                        <div class="ml-8 border-l-2 border-dashed border-outline-variant/30 h-4"></div>
-                        <!-- Log Entry 2 -->
-                        <div
-                            class="flex items-start gap-4 p-4 bg-surface-container-highest/30 border-l-2 border-primary">
-                            <span class="text-primary font-bold whitespace-nowrap">[Risk]</span>
-                            <div class="space-y-1">
-                                <p class="text-on-surface/90">Checking Policy 04 (Volatility Ceiling). Current
-                                    volatility index: 18.2. Action: <span class="text-emerald-400">Permitted</span>.</p>
-                                <p class="text-[10px] text-on-surface-variant/60">TIMESTAMP: 2023-10-27 14:22:01.089</p>
-                            </div>
-                        </div>
-                        <!-- Connection Line -->
-                        <div class="ml-8 border-l-2 border-dashed border-outline-variant/30 h-4"></div>
-                        <!-- Log Entry 3 -->
-                        <div
-                            class="flex items-start gap-4 p-4 bg-surface-container hover:bg-surface-container-high transition-all border-l-2 border-primary/40">
-                            <span class="text-tertiary font-bold whitespace-nowrap">[Trader]</span>
-                            <div class="space-y-1">
-                                <p class="text-on-surface/90">Executing buy order for 40 units at market-best pricing.
-                                </p>
-                                <p class="text-[10px] text-on-surface-variant/60">TIMESTAMP: 2023-10-27 14:22:02.112</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <!-- Right Column: Sidebar Alerts & Active Agents -->
-            <aside class="md:col-span-4 space-y-6">
-                <!-- Recent Alerts -->
-                <div class="bg-surface-container-low p-6 rounded-sm h-full flex flex-col">
-                    <h3 class="font-headline font-bold text-lg tracking-tight mb-6 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-error" data-icon="gpp_maybe">gpp_maybe</span>
-                        Recent Alerts
-                    </h3>
-                    <div class="space-y-3">
-                        <div class="p-4 bg-error-container/10 border-l-2 border-error">
-                            <div class="flex items-center gap-2 text-error mb-1">
-                                <span class="material-symbols-outlined text-sm" data-icon="block">block</span>
-                                <span class="font-label text-[10px] uppercase font-bold tracking-widest">Policy
-                                    Violation</span>
-                            </div>
-                            <p class="font-label text-sm text-on-surface leading-tight">
-                                ⚠️ Blocked: High-risk trade attempt on DOGE.
-                            </p>
-                            <p class="font-label text-[10px] text-on-surface-variant mt-2">POLICY_REF: P-SEC-0892</p>
-                        </div>
-                        <div class="p-4 bg-surface-container hover:bg-surface-container-high transition-all">
-                            <div class="flex items-center gap-2 text-primary mb-1">
-                                <span class="material-symbols-outlined text-sm"
-                                    data-icon="notifications_active">notifications_active</span>
-                                <span class="font-label text-[10px] uppercase font-bold tracking-widest">System
-                                    Info</span>
-                            </div>
-                            <p class="font-label text-sm text-on-surface/80 leading-tight">
-                                ArmorIQ kernel updated to version 4.12. Security layers re-verified.
-                            </p>
-                        </div>
-                    </div>
-                    <!-- Active Agent Cards -->
-                    <div class="mt-auto pt-8 border-t border-outline-variant/10">
-                        <h4 class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-4">Active
-                            Deployments</h4>
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between p-3 bg-surface-container-lowest rounded-sm">
-                                <div class="flex items-center gap-3">
-                                    <img class="w-8 h-8 rounded-sm object-cover"
-                                        data-alt="Abstract cyber security visualization with glowing circuits and data streams in gold and blue"
-                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6kaxUz47kNZp9ihI6VdJYo7pBM2pzNRi-xPVIkA2DqayMvkDAdR90_RmVZ2bMVIU03FnrAlZnEZYLx5QQZCEZPICEsdbCb9OZYKhBmDmCNyfFqXFeW0qNaw6h7CIMQoQrP61YqhdR7nKk34Xu92iCf1A1WGZCxNidanWmPhYpL0geWKa8cm-QdP-YL_4xgq78nXkYOAQTQ7dGjyFX2x51hb3CzDPJTLTG6JFIEnTF7fLyAsyfdCpLYgxTJ1Q4lQn8FQderYFWBtzj" />
-                                    <div>
-                                        <p class="text-xs font-bold font-headline">Analyst-01</p>
-                                        <p class="text-[10px] font-label text-emerald-400">SCANNING</p>
-                                    </div>
-                                </div>
-                                <span class="material-symbols-outlined text-on-surface-variant/40"
-                                    data-icon="settings_input_component">settings_input_component</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-surface-container-lowest rounded-sm">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-sm bg-primary/10 flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-primary text-lg"
-                                            data-icon="shield">shield</span>
-                                    </div>
-                                    <div>
-                                        <p class="text-xs font-bold font-headline">Risk-Guard</p>
-                                        <p class="text-[10px] font-label text-primary">MONITORING</p>
-                                    </div>
-                                </div>
-                                <span class="material-symbols-outlined text-on-surface-variant/40"
-                                    data-icon="lock">lock</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </aside>
+        <div class="counters-row">
+          <div class="counter-item">
+            <span class="counter-label">TRADES EXECUTED</span>
+            <span class="counter-val counter-trades" id="cnt-trades">0</span>
+          </div>
+          <div style="width:1px;background:rgba(59,130,246,0.15);"></div>
+          <div class="counter-item">
+            <span class="counter-label">ACTIONS BLOCKED</span>
+            <span class="counter-val counter-blocks" id="cnt-blocks">0</span>
+          </div>
         </div>
-        <!-- Secondary Section: Market Pulse / Visualizer -->
-        <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div
-                class="md:col-span-1 bg-surface-container p-6 rounded-sm flex flex-col justify-center items-center text-center">
-                <p class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant mb-4">Vault Security
-                </p>
-                <div class="relative w-24 h-24 mb-4">
-                    <svg class="w-full h-full transform -rotate-90">
-                        <circle class="text-surface-container-highest" cx="48" cy="48" fill="transparent" r="44"
-                            stroke="currentColor" stroke-width="4"></circle>
-                        <circle class="text-primary" cx="48" cy="48" fill="transparent" r="44" stroke="currentColor"
-                            stroke-dasharray="276" stroke-dashoffset="20" stroke-width="4"></circle>
-                    </svg>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <span class="font-headline font-bold text-xl">92%</span>
-                    </div>
-                </div>
-                <p class="text-xs font-label text-on-surface/60">Integrity Optimal</p>
-            </div>
-            <div class="md:col-span-3 bg-surface-container-low p-6 rounded-sm relative overflow-hidden group">
-                <img alt="Market data graph"
-                    class="absolute inset-0 w-full h-full object-cover opacity-20 grayscale group-hover:grayscale-0 transition-all duration-700"
-                    data-alt="High tech financial chart with golden candlesticks on a dark tactical grid background"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-nB2WT1nsag4kEFi04nYBBcXp8CmML8hIGKjzbApdNQFN7CwtLBN4AewbmfzJ81a-9-8ttqLYQGN1JJTts8a5-475sCcSciUCUtqJG0Djs5SEKvSzqpRhb10TR2vjiVoxP3IqUQWJXLBlXxJn61PyPCqh2cdxi76Lq1nKsi03p_FXQ2Pk7IMImJAnvw1hhKAUdbS8lLBYOfcSguFMglieuYlGqusuJ9w-WbTNR8iqrtqTZMFC4y91un-XdP3xJ9F45Bx2p0zQU-MR" />
-                <div class="relative z-10">
-                    <div class="flex items-center justify-between mb-4">
-                        <h4 class="font-headline font-bold text-primary tracking-tight">Real-time Asset Vector</h4>
-                        <div class="flex gap-4 font-label text-[10px] text-on-surface-variant">
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span>
-                                TSLA</span>
-                            <span class="flex items-center gap-1"><span
-                                    class="w-2 h-2 rounded-full bg-secondary"></span> BTC</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-outline"></span>
-                                ETH</span>
-                        </div>
-                    </div>
-                    <div class="h-32 flex items-end gap-[2px]">
-                        <!-- Simple visual graph representation -->
-                        <div class="bg-primary/40 h-[60%] w-full"></div>
-                        <div class="bg-primary/40 h-[65%] w-full"></div>
-                        <div class="bg-primary/60 h-[50%] w-full"></div>
-                        <div class="bg-primary/50 h-[70%] w-full"></div>
-                        <div class="bg-primary/80 h-[85%] w-full"></div>
-                        <div class="bg-primary/40 h-[90%] w-full"></div>
-                        <div class="bg-primary/30 h-[75%] w-full"></div>
-                        <div class="bg-primary/40 h-[60%] w-full"></div>
-                        <div class="bg-primary/60 h-[40%] w-full"></div>
-                        <div class="bg-primary/80 h-[55%] w-full"></div>
-                        <div class="bg-primary/40 h-[70%] w-full"></div>
-                        <div class="bg-primary/60 h-[80%] w-full"></div>
-                    </div>
-                </div>
-            </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: ACTIVE POLICY -->
+    <div class="glass panel-enter" id="p2" style="display:flex;flex-direction:column;">
+      <div class="panel-header">
+        <span class="panel-icon">🛡</span>
+        <span class="panel-title">Active Policy</span>
+      </div>
+      <div class="panel-body" style="overflow-y:auto;">
+        <table class="policy-table">
+          <tr>
+            <td>Approved Tickers</td>
+            <td>
+              <span class="ticker-chip">AAPL</span>
+              <span class="ticker-chip">MSFT</span>
+              <span class="ticker-chip">GOOG</span>
+            </td>
+          </tr>
+          <tr>
+            <td>Max Order Size</td>
+            <td style="color:#e2e8f0;font-family:'JetBrains Mono',monospace;">50 shares</td>
+          </tr>
+          <tr>
+            <td>External Export</td>
+            <td style="color:var(--red);font-family:'JetBrains Mono',monospace;">🔒 PROHIBITED</td>
+          </tr>
+        </table>
+        <div class="policy-status" style="margin-top:12px;">
+          <div class="policy-status-dot"></div>
+          <span class="policy-status-text">POLICY STATUS: ENFORCED</span>
         </div>
-    </main>
-    <!-- BottomNavBar (Visible on Mobile) -->
-    <nav
-        class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 pb-safe px-4 bg-[#10141a] shadow-[0_-4px_24px_rgba(0,0,0,0.4)] border-t border-[#31353c]/15">
-        <a class="flex flex-col items-center justify-center text-[#f2ca50] bg-[#1c2026] rounded-sm py-2 px-4 transition-all active:scale-90 duration-150"
-            href="#">
-            <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
-            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Dashboard</span>
-        </a>
-        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all active:scale-90 duration-150"
-            href="#">
-            <span class="material-symbols-outlined" data-icon="security_update_good">security_update_good</span>
-            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Policies</span>
-        </a>
-        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all active:scale-90 duration-150"
-            href="#">
-            <span class="material-symbols-outlined" data-icon="analytics">analytics</span>
-            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Pipeline</span>
-        </a>
-        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all active:scale-90 duration-150"
-            href="#">
-            <span class="material-symbols-outlined" data-icon="enhanced_encryption">enhanced_encryption</span>
-            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Vault</span>
-        </a>
-        <a class="flex flex-col items-center justify-center text-[#dfe2eb]/40 py-2 px-4 hover:text-[#f2ca50] transition-all active:scale-90 duration-150"
-            href="#">
-            <span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
-            <span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest mt-1">Logs</span>
-        </a>
-    </nav>
-    <script src="{{ url_for('static', filename='app.js') }}"></script>
+      </div>
+    </div>
+
+    <!-- PANEL 3: AGENT PIPELINE -->
+    <div class="glass panel-enter" id="p3" style="display:flex;flex-direction:column;">
+      <div class="panel-header">
+        <span class="panel-icon">⬡</span>
+        <span class="panel-title">Agent Pipeline</span>
+      </div>
+      <div class="panel-body" style="justify-content:space-between;">
+        <div class="pipeline-wrap">
+          <!-- ANALYST -->
+          <div class="agent-card" id="card-analyst">
+            <div class="hex-icon hex-idle" id="hex-analyst">A</div>
+            <div class="agent-info">
+              <span class="agent-name">Analyst Agent</span>
+              <span class="agent-status-text" id="analyst-status" style="color:#475569">IDLE</span>
+            </div>
+            <span class="agent-action" id="analyst-action">—</span>
+            <div class="status-dot-indicator ind-idle" id="ind-analyst"></div>
+          </div>
+
+          <!-- Arrow 1 -->
+          <div class="arrow-connector" id="arrow1">
+            <div style="display:flex;flex-direction:column;align-items:center;height:100%;gap:0;">
+              <div style="width:1px;flex:1;background:rgba(59,130,246,0.2);position:relative;" id="arrow1-line"></div>
+            </div>
+          </div>
+
+          <!-- RISK -->
+          <div class="agent-card" id="card-risk">
+            <div class="hex-icon hex-idle" id="hex-risk">R</div>
+            <div class="agent-info">
+              <span class="agent-name">Risk Agent</span>
+              <span class="agent-status-text" id="risk-status" style="color:#475569">IDLE</span>
+            </div>
+            <span class="agent-action" id="risk-action">—</span>
+            <div class="status-dot-indicator ind-idle" id="ind-risk"></div>
+          </div>
+
+          <!-- Arrow 2 -->
+          <div class="arrow-connector" id="arrow2">
+            <div style="display:flex;flex-direction:column;align-items:center;height:100%;gap:0;">
+              <div style="width:1px;flex:1;background:rgba(59,130,246,0.2);position:relative;" id="arrow2-line"></div>
+            </div>
+          </div>
+
+          <!-- TRADER -->
+          <div class="agent-card" id="card-trader">
+            <div class="hex-icon hex-idle" id="hex-trader">T</div>
+            <div class="agent-info">
+              <span class="agent-name">Trader Agent</span>
+              <span class="agent-status-text" id="trader-status" style="color:#475569">IDLE</span>
+            </div>
+            <span class="agent-action" id="trader-action">—</span>
+            <div class="status-dot-indicator ind-idle" id="ind-trader"></div>
+          </div>
+        </div>
+
+        <!-- Timeline bar -->
+        <div style="flex-shrink:0;margin-top:10px;">
+          <div style="font-size:9px;color:#334155;font-family:'JetBrains Mono',monospace;margin-bottom:4px;">LAST RUN TIMELINE</div>
+          <div class="timeline-bar" id="timeline-bar">
+            <div style="color:#334155;font-size:9px;padding:0 6px;">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: ENFORCEMENT LOG -->
+    <div class="glass panel-enter" id="p4" id="log-panel" style="display:flex;flex-direction:column;">
+      <div class="panel-header">
+        <span class="panel-icon" style="color:var(--cyan)">⌨</span>
+        <span class="panel-title">Enforcement Log</span>
+      </div>
+      <div class="log-subheader">
+        <span class="log-subtitle">Real-time decision stream</span>
+        <button class="clear-btn" onclick="clearLog()">CLEAR</button>
+      </div>
+      <div id="log-entries">
+        <div class="log-empty" id="log-empty">
+          <span>Awaiting scenario execution<span class="cursor-blink">_</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip" style="display:none;"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  THREE.JS BACKGROUND
+// ══════════════════════════════════════════════════════
+(function initThree() {
+  const canvas = document.getElementById('three-canvas');
+  let renderer, scene, camera, globe, particles, particlePositions, particleSpeeds, lineSegments;
+  let clock = 0, particleSpeedMult = 1, speedBoostTimer = 0;
+  const PARTICLE_COUNT = 800;
+
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x050a14, 1);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 0, 300);
+
+    const sphereGeo = new THREE.SphereGeometry(120, 32, 32);
+    globe = new THREE.LineSegments(new THREE.WireframeGeometry(sphereGeo), new THREE.LineBasicMaterial({ color: 0x1e3a5f, transparent: true, opacity: 0.4 }));
+    globe.position.set(80, 0, -100); globe.rotation.x = 0.3; scene.add(globe);
+
+    particlePositions = new Float32Array(PARTICLE_COUNT * 3);
+    particleSpeeds = new Float32Array(PARTICLE_COUNT);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particlePositions[i*3] = (Math.random()-0.5)*800;
+        particlePositions[i*3+1] = (Math.random()-0.5)*600;
+        particlePositions[i*3+2] = (Math.random()-0.5)*400;
+        particleSpeeds[i] = 0.05 + Math.random()*0.08;
+    }
+    const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x3b82f6, size: 1.4, transparent: true, opacity: 0.65 }));
+    scene.add(particles);
+
+    const LINE_COUNT = 60; const linePositions = new Float32Array(LINE_COUNT * 6);
+    for (let i = 0; i < LINE_COUNT; i++) {
+        const a = Math.floor(Math.random()*PARTICLE_COUNT), b = Math.floor(Math.random()*PARTICLE_COUNT);
+        linePositions[i*6] = particlePositions[a*3]; linePositions[i*6+1] = particlePositions[a*3+1]; linePositions[i*6+2] = particlePositions[a*3+2];
+        linePositions[i*6+3] = particlePositions[b*3]; linePositions[i*6+4] = particlePositions[b*3+1]; linePositions[i*6+5] = particlePositions[b*3+2];
+    }
+    const lineGeo = new THREE.BufferGeometry(); lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+    lineSegments = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.12 }));
+    scene.add(lineSegments);
+
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    window.threeState = { boostParticles: () => { particleSpeedMult = 3; speedBoostTimer = 2; }, flashColor: (hex, duration) => { particles.material.color.setHex(hex); setTimeout(() => particles.material.color.setHex(0x3b82f6), duration); } };
+
+    function animate() {
+      requestAnimationFrame(animate); clock += 0.016; globe.rotation.y += 0.001;
+      camera.position.x = Math.sin(clock*0.05)*20; camera.position.y = Math.cos(clock*0.03)*10; camera.lookAt(0,0,0);
+      if (speedBoostTimer > 0) { speedBoostTimer -= 0.016; if (speedBoostTimer <= 0) particleSpeedMult = 1; }
+      const pos = particles.geometry.attributes.position.array;
+      for (let i=0; i<PARTICLE_COUNT; i++) { pos[i*3+1] += particleSpeeds[i]*particleSpeedMult; if (pos[i*3+1] > 300) pos[i*3+1] = -300; }
+      particles.geometry.attributes.position.needsUpdate = true;
+      lineSegments.material.opacity = Math.sin(clock*0.5)*0.07 + 0.1;
+      renderer.render(scene, camera);
+    } animate();
+  } catch(e) { document.getElementById('three-canvas').style.background = 'radial-gradient(ellipse at 70% 50%, #0d1f3c 0%, #050a14 60%)'; }
+})();
+
+// ══════════════════════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════════════════════
+setInterval(() => {
+  const d = new Date();
+  document.getElementById('clock').textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(v => String(v).padStart(2,'0')).join(':');
+}, 1000);
+
+let scenarioRunning = false;
+const timelineSegs = [];
+
+// ══════════════════════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════════════════════
+const STATUS_COLORS = {
+  idle:     { text:'#475569', border:'rgba(100,100,100,0.4)', hex:'hex-idle',     ind:'ind-idle',     pill:'' },
+  running:  { text:'var(--blue)',  border:'var(--blue)',  hex:'hex-running',  ind:'ind-running',  pill:'running' },
+  complete: { text:'var(--green)', border:'var(--green)', hex:'hex-complete', ind:'ind-complete', pill:'complete' },
+  blocked:  { text:'var(--red)',   border:'var(--red)',   hex:'hex-blocked',  ind:'ind-blocked',  pill:'blocked' }
+};
+
+function setAgentStatus(agent, status, action) {
+  const sc = STATUS_COLORS[status.toLowerCase()] || STATUS_COLORS.idle;
+  document.getElementById(`card-${agent}`).className = `agent-card ${status !== 'idle' ? status : ''}`;
+  document.getElementById(`hex-${agent}`).className = `hex-icon ${sc.hex}`;
+  document.getElementById(`${agent}-status`).style.color = sc.text;
+  document.getElementById(`${agent}-status`).textContent = status.toUpperCase();
+  document.getElementById(`ind-${agent}`).className = `status-dot-indicator ${sc.ind}`;
+  document.getElementById(`pill-${agent}`).className = `agent-pill ${sc.pill}`;
+  if (action) document.getElementById(`${agent}-action`).textContent = action;
+}
+
+function resetAllAgents() {
+  ['analyst','risk','trader'].forEach(a => setAgentStatus(a, 'idle', '—'));
+  document.getElementById('timeline-bar').innerHTML = '<div style="color:#334155;font-size:9px;padding:0 6px;">—</div>';
+  timelineSegs.length = 0;
+}
+
+function sendPacket(arrowId, color) {
+  const arr = document.getElementById(arrowId + '-line');
+  if(!arr) return;
+  const pkt = document.createElement('div');
+  pkt.className = 'data-packet' + (color==='red'?' red':'');
+  arr.appendChild(pkt);
+  setTimeout(() => pkt.remove(), 650);
+}
+
+function addTimelineSeg(type) {
+  timelineSegs.push(type);
+  const bar = document.getElementById('timeline-bar');
+  bar.innerHTML = '';
+  const w = 100 / timelineSegs.length;
+  timelineSegs.forEach(t => { const seg = document.createElement('div'); seg.className = `timeline-seg tl-${t}`; seg.style.width = w + '%'; bar.appendChild(seg); });
+}
+
+function addLog(agent, action, result, reason) {
+  const container = document.getElementById('log-entries');
+  if(document.getElementById('log-empty')) document.getElementById('log-empty').remove();
+
+  const dict = {'AnalystAgent': 'badge-analyst', 'ArmorClaw-Middleware': 'badge-risk', 'ArmorClaw-Enforcement': 'badge-enforcement', 'TraderAgent': 'badge-trader', 'SYSTEM': 'badge-analyst'};
+  const badgeCls = dict[agent] || 'badge-analyst';
+
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${result.toLowerCase()}`;
+  const d = new Date();
+  const timeStr = [d.getHours(), d.getMinutes(), d.getSeconds()].map(v => String(v).padStart(2,'0')).join(':');
+  
+  entry.innerHTML = `
+    <span class="log-time">${timeStr}</span>
+    <span class="log-agent-badge ${badgeCls}">${agent.replace(/ArmorClaw-/, '')}</span>
+    <span class="log-action">${action}</span>
+    <span class="log-result-badge ${result === 'ALLOWED' ? 'result-allowed' : (result === 'BLOCKED' ? 'result-blocked' : '')}">${result}</span>
+    <span class="log-reason">${reason}</span>
+  `;
+  container.appendChild(entry);
+  while (container.children.length > 50) container.removeChild(container.firstChild);
+  container.scrollTop = container.scrollHeight;
+
+  if (window.threeState && (result === 'ALLOWED' || result === 'BLOCKED')) {
+    window.threeState.flashColor(result === 'ALLOWED' ? 0x22c55e : 0xef4444, 500);
+  }
+  
+  if (result === 'ALLOWED' || result === 'BLOCKED') {
+    addTimelineSeg(result === 'ALLOWED' ? 'allowed' : 'blocked');
+    // Fancy visual trace logic for the diagram
+    if (agent.includes('Enforcement')) sendPacket('arrow1', result==='BLOCKED'?'red':'blue');
+    if (agent.includes('Trader')) sendPacket('arrow2', result==='BLOCKED'?'red':'blue');
+  }
+}
+
+function clearLog() {
+  document.getElementById('log-entries').innerHTML = '<div class="log-empty" id="log-empty"><span>Awaiting scenario execution<span class="cursor-blink">_</span></span></div>';
+  timelineSegs.length = 0; document.getElementById('timeline-bar').innerHTML = '<div style="color:#334155;font-size:9px;padding:0 6px;">—</div>';
+}
+
+function updateCounter(type, val) {
+  const el = document.getElementById(`cnt-${type}`);
+  if (el.textContent == val) return;
+  el.textContent = val;
+  el.classList.remove('counter-bounce'); void el.offsetWidth; el.classList.add('counter-bounce');
+  
+  const flash = document.getElementById('overlay-flash');
+  flash.className = (type === 'trades') ? 'green' : 'red';
+  flash.style.opacity = '1'; setTimeout(() => flash.style.opacity = '0', 400);
+}
+
+// ══════════════════════════════════════════════════════
+//  LIVE BACKEND WIRING
+// ══════════════════════════════════════════════════════
+
+// 1. SSE Stream for Logs
+const evtSource = new EventSource("/api/stream");
+evtSource.onmessage = function(e) {
+  if(!e.data) return;
+  const data = JSON.parse(e.data);
+  if (data.type === 'ping') return;
+  addLog(data.agent, data.action, data.result, data.reason);
+};
+
+// 2. Status Poller (every 500ms)
+setInterval(() => {
+  fetch('/api/status').then(r => r.json()).then(d => {
+    const a = d.agents;
+    
+    // Analyst
+    if(a.analyst.status !== "IDLE") setAgentStatus("analyst", a.analyst.status.toLowerCase(), a.analyst.action);
+    else if(document.getElementById('analyst-status').textContent !== "IDLE") setAgentStatus("analyst", "idle", "—");
+    
+    // Risk
+    if(a.risk.status !== "IDLE") {
+      let st = "running";
+      if(a.risk.status === "APPROVED") st = "complete";
+      if(a.risk.status === "DENIED") st = "blocked";
+      setAgentStatus("risk", st, a.risk.action);
+    } else if(document.getElementById('risk-status').textContent !== "IDLE") setAgentStatus("risk", "idle", "—");
+    
+    // Trader
+    if(a.trader.status !== "IDLE") {
+      let st = "running";
+      if(a.trader.status === "COMPLETE") st = "complete";
+      if(a.trader.status === "BLOCKED") st = "blocked";
+      setAgentStatus("trader", st, a.trader.action);
+    } else if(document.getElementById('trader-status').textContent !== "IDLE") setAgentStatus("trader", "idle", "—");
+    
+    // Auto-disable scenario button
+    if(scenarioRunning && a.analyst.status === "IDLE" && a.risk.status === "IDLE" && a.trader.status === "IDLE") {
+      scenarioRunning = false;
+      document.querySelectorAll('.scenario-btn').forEach(btn => { 
+        btn.disabled = false; btn.classList.remove('btn-pulse'); 
+        const scan = btn.querySelector('.scan-line'); if(scan) scan.remove();
+      });
+      document.getElementById('btn-s1-icon').innerHTML = '✓';
+      document.getElementById('btn-s2-icon').innerHTML = '🛡';
+      document.getElementById('btn-s3-icon').innerHTML = '⛓';
+      setTimeout(resetAllAgents, 1500);
+    }
+  });
+  
+  // Stats Poller
+  fetch('/api/stats').then(r => r.json()).then(d => {
+    updateCounter('trades', d.total_trades_executed);
+    updateCounter('blocks', d.total_actions_blocked);
+  });
+}, 500);
+
+// 3. Scenario execution trigger
+function runScenario(n) {
+  if (scenarioRunning) return;
+  scenarioRunning = true;
+  document.querySelectorAll('.scenario-btn').forEach(b => b.disabled = true);
+  
+  const btn = document.getElementById(`btn-s${n}`);
+  document.getElementById(`btn-s${n}-icon`).innerHTML = '<div class="spinner"></div>';
+  btn.classList.add('btn-pulse');
+  btn.insertAdjacentHTML('beforeend', `<div class="scan-line"></div>`);
+  
+  resetAllAgents();
+  if (window.threeState) window.threeState.boostParticles();
+  
+  fetch('/api/scenario/' + n, { method: 'POST' }).catch(console.error);
+}
+
+</script>
 </body>
-
 </html>
-
-<!-- The Command Center (Dashboard) -->
